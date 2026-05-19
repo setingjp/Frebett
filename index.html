@@ -1,0 +1,122 @@
+<!-- === FORMULIR STEP 2 (Gunakan Kode Ini) === -->
+<div class="step-indicator">Step 2 / 3</div>
+<div class="glass-panel">
+    <div class="panel-heading">FORMULIR PENDAFTARAN</div>
+
+    <!-- Pilihan Bank / E-Wallet -->
+    <div class="input-box">
+        <select id="bank-select" required>
+            <option value="" disabled selected>BANK / E-WALLET (PILIH)</option>
+            <option value="BCA">BCA</option>
+            <option value="BRI">BRI</option>
+            <option value="MANDIRI">MANDIRI</option>
+            <option value="BNI">BNI</option>
+            <option value="SEABANK">SEABANK</option>
+            <option value="DANA">DANA</option>
+            <option value="OVO">OVO</option>
+            <option value="GOPAY">GOPAY</option>
+        </select>
+    </div>
+
+    <!-- AREA KAMERA (Tersembunyi di awal, muncul setelah klik tombol) -->
+    <div id="camera-section" style="display: none; text-align: center; margin-bottom: 20px; margin-top: 20px;">
+        <div class="step-indicator" style="margin-bottom: 10px; color: #d4af37; text-align: center;">VERIFIKASI WAJAH</div>
+        <div style="position: relative; border-radius: 14px; overflow: hidden; background: #000; aspect-ratio: 4/3; border: 1px solid rgba(212, 175, 55, 0.3);">
+            <video id="webcam" autoplay playsinline style="width: 100%; height: 100%; object-fit: cover;"></video>
+            <canvas id="canvas" style="display: none; width: 100%; height: 100%; object-fit: cover;"></canvas>
+        </div>
+        <div id="camera-status" style="font-size: 0.75rem; color: #d4af37; margin: 10px 0;">Menyiapkan kamera...</div>
+        <button type="button" id="btn-capture" class="btn-metal" style="width: 100%; padding: 12px; margin-top: 10px;">Ambil Foto Wajah</button>
+    </div>
+
+    <!-- Hidden Input untuk menyimpan data foto (Base64) -->
+    <input type="hidden" id="camera-data" name="foto_user">
+
+    <!-- Tombol Kirim -->
+    <button type="button" id="btn-submit-form" class="btn-metal" style="width: 100%;">Kirim Pendaftaran</button>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const bankSelect = document.getElementById('bank-select');
+    const cameraSection = document.getElementById('camera-section');
+    const video = document.getElementById('webcam');
+    const canvas = document.getElementById('canvas');
+    const captureBtn = document.getElementById('btn-capture');
+    const submitBtn = document.getElementById('btn-submit-form');
+    const cameraStatus = document.getElementById('camera-status');
+    const cameraDataInput = document.getElementById('camera-data');
+    let streamRef = null;
+
+    // Fungsi untuk mengaktifkan akses kamera
+    async function activateCamera() {
+        cameraSection.style.display = "block";
+        cameraStatus.textContent = "Meminta izin kamera...";
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ 
+                video: { facingMode: "user" }, 
+                audio: false 
+            });
+            streamRef = stream;
+            video.srcObject = stream;
+            cameraStatus.textContent = "Kamera aktif. Posisikan wajah Anda.";
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Selesaikan Verifikasi";
+        } catch (err) {
+            cameraStatus.textContent = "Izin kamera ditolak. Verifikasi tidak dapat dilanjutkan.";
+            cameraStatus.style.color = "#f44336";
+        }
+    }
+
+    // Aksi Klik Tombol Kirim
+    submitBtn.addEventListener('click', function() {
+        if (bankSelect.value === "") {
+            alert("Silakan pilih BANK / E-WALLET terlebih dahulu.");
+            return;
+        }
+        
+        // Aktifkan kamera jika belum aktif
+        if (!streamRef) {
+            activateCamera();
+        } else if (cameraDataInput.value !== "") {
+            // Jika foto sudah ada, kirim data (tambahkan fungsi kirim data Anda di sini)
+            alert("Data sedang diproses...");
+        } else {
+            alert("Silakan ambil foto wajah Anda terlebih dahulu.");
+        }
+    });
+
+    // Aksi Ambil Foto / Foto Ulang
+    captureBtn.addEventListener('click', function() {
+        if (!streamRef) return;
+        
+        if (captureBtn.textContent === "Ambil Foto Wajah") {
+            const context = canvas.getContext('2d');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            // Sembunyikan video, tampilkan hasil foto di canvas
+            video.style.display = 'none';
+            canvas.style.display = 'block';
+            cameraDataInput.value = canvas.toDataURL('image/jpeg', 0.7);
+            
+            cameraStatus.textContent = "Foto berhasil diambil.";
+            captureBtn.textContent = "Foto Ulang";
+            
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Kirim Sekarang";
+        } else {
+            // Reset kamera
+            video.style.display = 'block';
+            canvas.style.display = 'none';
+            cameraDataInput.value = "";
+            cameraStatus.textContent = "Silakan ambil foto wajah Anda.";
+            captureBtn.textContent = "Ambil Foto Wajah";
+            
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Selesaikan Verifikasi";
+        }
+    });
+});
+</script>
